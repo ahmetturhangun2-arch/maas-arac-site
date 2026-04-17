@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesaplayıcı</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="container">
+    <div class="hero-badge">Akıllı Finans Araçları</div>
+    <h1>Kral Hesaplayıcı</h1>
+    <p class="subtitle">Maaşını ve araç maliyetini daha net gör, daha doğru karar ver</p>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn" onclick="showTab('maas')">Maaş Hesaplayıcı</button>
+        <button type="button" class="tab-btn" onclick="showTab('arac')">Araç Maliyeti</button>
+    </div>
+
+    <div id="maas-tab" class="tab-content">
+        <div class="card">
+            <h2>Maaş Hesapla</h2>
+
+            <form method="POST">
+                <input type="hidden" name="form_type" value="maas">
+
+                <label>Brüt Maaş</label>
+                <input type="number" name="brut" value="{{ maas_form.brut }}" required>
+
+                <label>Yemek</label>
+                <input type="number" name="yemek" value="{{ maas_form.yemek }}">
+
+                <label>Yol</label>
+                <input type="number" name="yol" value="{{ maas_form.yol }}">
+
+                <button type="submit">Hesapla</button>
+            </form>
+
+            {% if maas_sonuc %}
+<div class="result">
+    <h3>Maaş Sonuçları</h3>
+
+    <div class="result-grid">
+        <div class="result-item">
+            <span>SGK Kesintisi</span>
+            <strong>{{ maas_sonuc.sgk }}</strong>
+        </div>
+
+        <div class="result-item">
+            <span>İşsizlik Kesintisi</span>
+            <strong>{{ maas_sonuc.issizlik }}</strong>
+        </div>
+
+        <div class="result-item">
+            <span>Vergi</span>
+            <strong>{{ maas_sonuc.vergi }}</strong>
+        </div>
+
+        <div class="result-item">
+            <span>Toplam Kesinti</span>
+            <strong>{{ maas_sonuc.toplam_kesinti }}</strong>
+        </div>
+
+        <div class="result-item">
+            <span>Yan Haklar Toplamı</span>
+            <strong>{{ maas_sonuc.yan_haklar }}</strong>
+        </div>
+
+        <div class="result-item">
+            <span>İşveren Maliyeti</span>
+            <strong>{{ maas_sonuc.isveren_maliyeti }}</strong>
+        </div>
+    </div>
+
+    <div class="result-total">
+        <span>Net Maaş</span>
+        <strong>{{ maas_sonuc.net_maas }}</strong>
+    </div>
+</div>
+{% endif %}
+        </div>
+    </div>
+
+    <div id="arac-tab" class="tab-content">
+        <div class="card">
+            <h2>Araç Maliyeti</h2>
+
+            <form method="POST">
+                <input type="hidden" name="form_type" value="arac">
+
+                <label>Aylık KM</label>
+                <input type="number" name="km" value="{{ arac_form.km }}" required>
+
+                <label>Tüketim (lt/100km)</label>
+                <input type="number" step="0.1" name="tuketim" value="{{ arac_form.tuketim }}" required>
+
+                <label>Yakıt Fiyatı</label>
+                <input type="number" step="0.01" name="yakit" value="{{ arac_form.yakit }}" required>
+
+                <label>Sigorta (Yıllık)</label>
+                <input type="number" name="sigorta" value="{{ arac_form.sigorta }}" required>
+
+                <label>Bakım (Yıllık)</label>
+                <input type="number" name="bakim" value="{{ arac_form.bakim }}" required>
+
+                <label>MTV (Yıllık)</label>
+                <input type="number" name="mtv" value="{{ arac_form.mtv }}" required>
+
+                <button type="submit">Hesapla</button>
+            </form>
+
+            {% if arac_sonuc %}
+            <div class="result">
+                <h3>Araç Sonuçları</h3>
+
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span>Aylık Yakıt Gideri</span>
+                        <strong>{{ arac_sonuc.aylik_yakit }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Aylık Sigorta Payı</span>
+                        <strong>{{ arac_sonuc.aylik_sigorta }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Aylık Bakım Payı</span>
+                        <strong>{{ arac_sonuc.aylik_bakim }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>Aylık MTV Payı</span>
+                        <strong>{{ arac_sonuc.aylik_mtv }}</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <span>KM Başına Maliyet</span>
+                        <strong>{{ arac_sonuc.km_basi_maliyet }}</strong>
+                    </div>
+                </div>
+
+                <div class="result-total">
+                    <span>Aylık Toplam Maliyet</span>
+                    <strong>{{ arac_sonuc.aylik_toplam }}</strong>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        const maasTab = document.getElementById("maas-tab");
+        const aracTab = document.getElementById("arac-tab");
+        const buttons = document.querySelectorAll(".tab-btn");
+
+        maasTab.classList.remove("active");
+        aracTab.classList.remove("active");
+
+        buttons.forEach(btn => btn.classList.remove("active"));
+
+        if (tabName === "maas") {
+            maasTab.classList.add("active");
+            buttons[0].classList.add("active");
+        } else {
+            aracTab.classList.add("active");
+            buttons[1].classList.add("active");
+        }
+    }
+
+    showTab('{{ active_tab }}');
+</script>
+
+</body>
+</html>	
